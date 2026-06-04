@@ -7,10 +7,33 @@
 <h1>Bookings</h1>
 
 <form asp-action="Index" method="get" class="mb-3">
-    <div class="input-group">
-        <input type="text" name="searchString" class="form-control" placeholder="Search by Booking ID or Event Name" value="@ViewData["CurrentFilter"]" />
-        <button type="submit" class="btn btn-primary">Search</button>
-        <a asp-action="Index" class="btn btn-secondary">Clear</a>
+    <div class="row g-2">
+        <div class="col-md-3">
+            <input type="text" name="searchString" class="form-control" placeholder="Search by Booking ID or Event Name" value="@ViewData["CurrentFilter"]" />
+        </div>
+        <div class="col-md-2">
+            <select name="eventTypeId" class="form-control" asp-items="ViewBag.EventTypeId">
+                <option value="">All Event Types</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="startDate" class="form-control" value="@ViewData["StartDate"]" placeholder="Start Date" />
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="endDate" class="form-control" value="@ViewData["EndDate"]" placeholder="End Date" />
+        </div>
+        <div class="col-md-1">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="showAvailableOnly" value="true" id="showAvailableOnly" @(ViewData["ShowAvailableOnly"] != null && (bool)ViewData["ShowAvailableOnly"] ? "checked" : "") />
+                <label class="form-check-label" for="showAvailableOnly">
+                    Available Venues Only
+                </label>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-action="Index" class="btn btn-secondary">Clear</a>
+        </div>
     </div>
 </form>
 
@@ -24,8 +47,11 @@
             <th>Booking ID</th>
             <th>Venue</th>
             <th>Event</th>
-            <th>Start Date</th>
-            <th>End Date</th>
+            <th>Event Type</th>
+            <th>Event Start</th>
+            <th>Event End</th>
+            <th>Venue Capacity</th>
+            <th>Booking Date</th>
             <th></th>
         </tr>
     </thead>
@@ -36,8 +62,11 @@
                 <td>@Html.DisplayFor(modelItem => item.BookingId)</td>
                 <td>@Html.DisplayFor(modelItem => item.Venue.VenueName)</td>
                 <td>@Html.DisplayFor(modelItem => item.Event.EventName)</td>
-                <td>@Html.DisplayFor(modelItem => item.StartDate)</td>
-                <td>@Html.DisplayFor(modelItem => item.EndDate)</td>
+                <td>@(item.Event.EventType?.TypeName ?? "None")</td>
+                <td>@item.Event.StartDate.ToString("g")</td>
+                <td>@item.Event.EndDate.ToString("g")</td>
+                <td>@item.Venue.Capacity</td>
+                <td>@item.BookingDate.ToString("g")</td>
                 <td>
                     <a asp-action="Edit" asp-route-id="@item.BookingId">Edit</a> |
                     <a asp-action="Details" asp-route-id="@item.BookingId">Details</a> |

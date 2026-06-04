@@ -30,14 +30,11 @@ namespace EventEaseBookingApp.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BookingId"));
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<DateTime>("BookingDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("EventId")
                         .HasColumnType("int");
-
-                    b.Property<DateTime>("StartDate")
-                        .HasColumnType("datetime2");
 
                     b.Property<int>("VenueId")
                         .HasColumnType("int");
@@ -64,23 +61,74 @@ namespace EventEaseBookingApp.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("EventName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("EventTypeId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ImageUrl")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("VenueId")
                         .HasColumnType("int");
 
                     b.HasKey("EventId");
 
+                    b.HasIndex("EventTypeId");
+
                     b.HasIndex("VenueId");
 
                     b.ToTable("Events");
+                });
+
+            modelBuilder.Entity("EventEaseBookingApp.Models.EventType", b =>
+                {
+                    b.Property<int>("EventTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EventTypeId"));
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("EventTypeId");
+
+                    b.ToTable("EventTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            EventTypeId = 1,
+                            TypeName = "Concert"
+                        },
+                        new
+                        {
+                            EventTypeId = 2,
+                            TypeName = "Conference"
+                        },
+                        new
+                        {
+                            EventTypeId = 3,
+                            TypeName = "Wedding"
+                        },
+                        new
+                        {
+                            EventTypeId = 4,
+                            TypeName = "Workshop"
+                        });
                 });
 
             modelBuilder.Entity("EventEaseBookingApp.Models.Venue", b =>
@@ -134,14 +182,25 @@ namespace EventEaseBookingApp.Migrations
 
             modelBuilder.Entity("EventEaseBookingApp.Models.Event", b =>
                 {
+                    b.HasOne("EventEaseBookingApp.Models.EventType", "EventType")
+                        .WithMany("Events")
+                        .HasForeignKey("EventTypeId");
+
                     b.HasOne("EventEaseBookingApp.Models.Venue", null)
                         .WithMany("Events")
                         .HasForeignKey("VenueId");
+
+                    b.Navigation("EventType");
                 });
 
             modelBuilder.Entity("EventEaseBookingApp.Models.Event", b =>
                 {
                     b.Navigation("Bookings");
+                });
+
+            modelBuilder.Entity("EventEaseBookingApp.Models.EventType", b =>
+                {
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("EventEaseBookingApp.Models.Venue", b =>

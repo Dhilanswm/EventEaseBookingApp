@@ -17,6 +17,9 @@ namespace EventEaseBookingApp.Controllers
         private readonly ApplicationDbContext _context;
         private readonly BlobStorageService _blobService;
 
+        // Allowed image extensions
+        private static readonly string[] _permittedExtensions = { ".jpg", ".jpeg", ".png", ".gif", ".bmp" };
+
         public VenuesController(ApplicationDbContext context, BlobStorageService blobService)
         {
             _context = context;
@@ -53,6 +56,14 @@ namespace EventEaseBookingApp.Controllers
             {
                 if (imageFile != null)
                 {
+                    // --- Step 2: Validate file type ---
+                    var ext = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
+                    if (string.IsNullOrEmpty(ext) || !_permittedExtensions.Contains(ext))
+                    {
+                        ModelState.AddModelError("imageFile", "Only image files (.jpg, .jpeg, .png, .gif, .bmp) are allowed.");
+                        return View(venue);
+                    }
+                    // --- End of validation ---
                     venue.ImageUrl = await _blobService.UploadFileAsync(imageFile);
                 }
                 _context.Add(venue);
@@ -85,6 +96,15 @@ namespace EventEaseBookingApp.Controllers
                 {
                     if (imageFile != null)
                     {
+                        // --- Step 2: Validate file type ---
+                        var ext = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
+                        if (string.IsNullOrEmpty(ext) || !_permittedExtensions.Contains(ext))
+                        {
+                            ModelState.AddModelError("imageFile", "Only image files (.jpg, .jpeg, .png, .gif, .bmp) are allowed.");
+                            return View(venue);
+                        }
+                        // --- End of validation ---
+
                         // Delete old image if present
                         if (!string.IsNullOrEmpty(venue.ImageUrl))
                             await _blobService.DeleteFileAsync(venue.ImageUrl);

@@ -23,16 +23,10 @@ namespace EventEaseBookingApp.Models
         public int EventId { get; set; }
 
         [Required]
-        [Display(Name = "Start Date")]
+        [Display(Name = "Booking Date")]
         [DataType(DataType.DateTime)]
-        public DateTime StartDate { get; set; }
+        public DateTime BookingDate { get; set; } = DateTime.Now;
 
-        [Required]
-        [Display(Name = "End Date")]
-        [DataType(DataType.DateTime)]
-        public DateTime EndDate { get; set; }
-
-        // Foreign Keys
         [ForeignKey("VenueId")]
         public Venue? Venue { get; set; }
 

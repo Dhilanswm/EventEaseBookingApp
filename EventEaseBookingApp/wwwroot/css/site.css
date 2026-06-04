@@ -1,31 +1,204 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
+/* AI assistance for modern SaaS dashboard styling:
+   - Main modern CSS (cards, navbar, tables, forms):https://chat.deepseek.com/share/63nfrpiqnriycmf3n4
+   - Improved buttons & interactive elements:https://chat.deepseek.com/share/1a1oo345rupsnlpm59
+*/
 
 body {
-  margin-bottom: 60px;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #F8FAFC;
+    color: #0F172A;
+    line-height: 1.5;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* Navbar */
+.navbar {
+    background-color: #1E293B !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    padding: 0.75rem 0;
+}
+
+.navbar-brand {
+    color: white !important;
+    font-size: 1.4rem;
+    transition: opacity 0.2s;
+}
+
+    .navbar-brand:hover {
+        opacity: 0.9;
+    }
+
+.navbar .nav-link {
+    color: #CBD5E1 !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    transition: all 0.2s;
+}
+
+    .navbar .nav-link:hover {
+        color: white !important;
+        background-color: rgba(255,255,255,0.08);
+    }
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%);
+    border: 1px solid rgba(0,0,0,0.03);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+}
+
+/* Stat Cards */
+.stat-card {
+    background: white;
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+    border: 1px solid #EFF3F8;
+}
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 25px -12px rgba(0,0,0,0.08);
+    }
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bg-soft-primary {
+    background-color: #EFF6FF;
+    color: #2563EB;
+}
+
+.bg-soft-green {
+    background-color: #ECFDF5;
+    color: #10B981;
+}
+
+.bg-soft-amber {
+    background-color: #FFFBEB;
+    color: #F59E0B;
+}
+
+.bg-soft-blue {
+    background-color: #F0F9FF;
+    color: #0EA5E9;
+}
+
+/* Modern Cards (for upcoming / recent) */
+.card-modern {
+    background: white;
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #EFF3F8;
+    transition: box-shadow 0.2s;
+}
+
+    .card-modern:hover {
+        box-shadow: 0 12px 24px -12px rgba(0,0,0,0.1);
+    }
+
+/* Buttons */
+.btn {
+    border-radius: 2rem;
+    padding: 0.6rem 1.4rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background-color: #2563EB;
+    border: none;
+}
+
+    .btn-primary:hover {
+        background-color: #1D4ED8;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px -6px rgba(37,99,235,0.25);
+    }
+
+.btn-outline-secondary {
+    border-color: #CBD5E1;
+    color: #475569;
+}
+
+    .btn-outline-secondary:hover {
+        background-color: #F1F5F9;
+        border-color: #94A3B8;
+        transform: translateY(-1px);
+    }
+
+/* Tables (clean minimal) */
+.table {
+    background: white;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+
+    .table thead {
+        background-color: #F8FAFC;
+        color: #1E293B;
+        font-weight: 600;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+.table-hover tbody tr:hover {
+    background-color: #F8FAFC;
+}
+
+/* Form controls */
+.form-control, .form-select {
+    border-radius: 0.75rem;
+    border-color: #E2E8F0;
+    padding: 0.6rem 1rem;
+    transition: all 0.15s;
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: #2563EB;
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+
+/* Footer */
+.footer {
+    background-color: transparent;
+    border-top: 1px solid #E2E8F0;
+}
+
+/* Badges */
+.badge.bg-light {
+    background-color: #F1F5F9 !important;
+    color: #334155 !important;
+    font-weight: 500;
+    padding: 0.35rem 0.8rem;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+    .hero-section {
+        text-align: center;
+    }
+
+    .stat-card {
+        padding: 1.2rem;
+    }
+
+    .btn-lg {
+        font-size: 0.9rem;
+        padding: 0.5rem 1.2rem;
+    }
 }

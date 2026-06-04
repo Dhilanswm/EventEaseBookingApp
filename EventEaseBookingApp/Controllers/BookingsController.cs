@@ -1,4 +1,10 @@
-﻿// Code Attribution
+﻿// AI Assistance:
+// Advanced filtering logic (event type, date range, venue availability) and
+// the overlapping availability check were generated with the assistance of
+// an AI language model (ChatGPT) and adapted for this project. All AI‑generated
+// code was reviewed, tested, and integrated by me.
+
+// Code Attribution
 // Usage: CRUD scaffolding for Bookings, double‑booking validation, search functionality
 // Author: Microsoft (scaffolding), adapted from workshop examples (overlap check)
 // Link: https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation?view=aspnetcore-8.0
@@ -21,21 +27,21 @@ namespace EventEaseBookingApp.Controllers
             _context = context;
         }
 
-        // GET: Bookings – with consolidated view and search
-        public async Task<IActionResult> Index(string searchString)
+        // GET: Bookings with search + advanced filters
+        public async Task<IActionResult> Index(string searchString, int? eventTypeId, DateTime? startDate, DateTime? endDate, bool? showAvailableOnly)
         {
             var bookings = _context.Bookings
                 .Include(b => b.Venue)
                 .Include(b => b.Event)
+                    .ThenInclude(e => e.EventType)
                 .AsQueryable();
 
+            // Search by Booking ID or Event Name
             if (!string.IsNullOrEmpty(searchString))
             {
-                // Search by BookingId (exact match) or Event Name (partial, case-insensitive)
                 if (int.TryParse(searchString, out int bookingId))
                 {
-                    bookings = bookings.Where(b => b.BookingId == bookingId ||
-                                                   b.Event.EventName.Contains(searchString));
+                    bookings = bookings.Where(b => b.BookingId == bookingId || b.Event.EventName.Contains(searchString));
                 }
                 else
                 {
@@ -43,8 +49,45 @@ namespace EventEaseBookingApp.Controllers
                 }
             }
 
-            // Store search string to display in view
+            // Filter by Event Type
+            if (eventTypeId.HasValue && eventTypeId > 0)
+            {
+                bookings = bookings.Where(b => b.Event.EventTypeId == eventTypeId);
+            }
+
+            // Filter by date range (event start/end)
+            if (startDate.HasValue)
+            {
+                bookings = bookings.Where(b => b.Event.StartDate >= startDate);
+            }
+            if (endDate.HasValue)
+            {
+                bookings = bookings.Where(b => b.Event.EndDate <= endDate);
+            }
+
+            // Filter by venue availability: show only venues with NO overlapping booking in the selected date range
+            if (showAvailableOnly == true && startDate.HasValue && endDate.HasValue)
+            {
+                var bookedVenueIds = await _context.Bookings
+                    .Include(b => b.Event)
+                    .Where(b => b.Event.StartDate < endDate && b.Event.EndDate > startDate)
+                    .Select(b => b.VenueId)
+                    .Distinct()
+                    .ToListAsync();
+
+                bookings = bookings.Where(b => !bookedVenueIds.Contains(b.VenueId));
+            }
+            else if (showAvailableOnly == true && (!startDate.HasValue || !endDate.HasValue))
+            {
+                ModelState.AddModelError(string.Empty, "Please select a date range to filter by availability.");
+            }
+
             ViewData["CurrentFilter"] = searchString;
+            ViewData["EventTypeId"] = new SelectList(_context.EventTypes, "EventTypeId", "TypeName", eventTypeId);
+            ViewData["StartDate"] = startDate?.ToString("yyyy-MM-dd");
+            ViewData["EndDate"] = endDate?.ToString("yyyy-MM-dd");
+            ViewData["ShowAvailableOnly"] = showAvailableOnly ?? false;
+
             return View(await bookings.ToListAsync());
         }
 
@@ -71,19 +114,28 @@ namespace EventEaseBookingApp.Controllers
         // POST: Bookings/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("BookingId,VenueId,EventId,StartDate,EndDate")] Booking booking)
+        public async Task<IActionResult> Create([Bind("BookingId,VenueId,EventId,BookingDate")] Booking booking)
         {
             if (ModelState.IsValid)
             {
-                // Double booking validation
-                bool isDoubleBooked = await _context.Bookings.AnyAsync(b =>
-                    b.VenueId == booking.VenueId &&
-                    b.StartDate < booking.EndDate &&
-                    b.EndDate > booking.StartDate);
+                var eventEntity = await _context.Events.FindAsync(booking.EventId);
+                if (eventEntity == null)
+                {
+                    ModelState.AddModelError("EventId", "Selected event does not exist.");
+                    PopulateViewBags(booking);
+                    return View(booking);
+                }
+
+                bool isDoubleBooked = await _context.Bookings
+                    .Include(b => b.Event)
+                    .AnyAsync(b =>
+                        b.VenueId == booking.VenueId &&
+                        b.Event.StartDate < eventEntity.EndDate &&
+                        b.Event.EndDate > eventEntity.StartDate);
 
                 if (isDoubleBooked)
                 {
-                    ModelState.AddModelError(string.Empty, "This venue is already booked for the selected time period.");
+                    ModelState.AddModelError(string.Empty, "This venue is already booked during the event's scheduled time.");
                 }
                 else
                 {
@@ -93,8 +145,7 @@ namespace EventEaseBookingApp.Controllers
                     return RedirectToAction(nameof(Index));
                 }
             }
-            ViewData["VenueId"] = new SelectList(_context.Venues, "VenueId", "VenueName", booking.VenueId);
-            ViewData["EventId"] = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
+            PopulateViewBags(booking);
             return View(booking);
         }
 
@@ -104,36 +155,58 @@ namespace EventEaseBookingApp.Controllers
             if (id == null) return NotFound();
             var booking = await _context.Bookings.FindAsync(id);
             if (booking == null) return NotFound();
-            ViewData["VenueId"] = new SelectList(_context.Venues, "VenueId", "VenueName", booking.VenueId);
-            ViewData["EventId"] = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
+            PopulateViewBags(booking);
             return View(booking);
         }
 
         // POST: Bookings/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("BookingId,VenueId,EventId,StartDate,EndDate")] Booking booking)
+        public async Task<IActionResult> Edit(int id, [Bind("BookingId,VenueId,EventId,BookingDate")] Booking booking)
         {
             if (id != booking.BookingId) return NotFound();
 
             if (ModelState.IsValid)
             {
-                try
+                var eventEntity = await _context.Events.FindAsync(booking.EventId);
+                if (eventEntity == null)
                 {
-                    _context.Update(booking);
-                    await _context.SaveChangesAsync();
-                    TempData["Success"] = "Booking updated successfully!";
+                    ModelState.AddModelError("EventId", "Selected event does not exist.");
+                    PopulateViewBags(booking);
+                    return View(booking);
                 }
-                catch (DbUpdateConcurrencyException)
+
+                bool isDoubleBooked = await _context.Bookings
+                    .Include(b => b.Event)
+                    .AnyAsync(b =>
+                        b.BookingId != booking.BookingId &&
+                        b.VenueId == booking.VenueId &&
+                        b.Event.StartDate < eventEntity.EndDate &&
+                        b.Event.EndDate > eventEntity.StartDate);
+
+                if (isDoubleBooked)
                 {
-                    if (!BookingExists(booking.BookingId))
-                        return NotFound();
-                    else throw;
+                    ModelState.AddModelError(string.Empty, "This venue is already booked during the event's scheduled time (another booking conflicts).");
                 }
-                return RedirectToAction(nameof(Index));
+                else
+                {
+                    try
+                    {
+                        _context.Update(booking);
+                        await _context.SaveChangesAsync();
+                        TempData["Success"] = "Booking updated successfully!";
+                        return RedirectToAction(nameof(Index));
+                    }
+                    catch (DbUpdateConcurrencyException)
+                    {
+                        if (!BookingExists(booking.BookingId))
+                            return NotFound();
+                        else
+                            throw;
+                    }
+                }
             }
-            ViewData["VenueId"] = new SelectList(_context.Venues, "VenueId", "VenueName", booking.VenueId);
-            ViewData["EventId"] = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
+            PopulateViewBags(booking);
             return View(booking);
         }
 
@@ -167,6 +240,12 @@ namespace EventEaseBookingApp.Controllers
         private bool BookingExists(int id)
         {
             return _context.Bookings.Any(e => e.BookingId == id);
+        }
+
+        private void PopulateViewBags(Booking booking)
+        {
+            ViewData["VenueId"] = new SelectList(_context.Venues, "VenueId", "VenueName", booking.VenueId);
+            ViewData["EventId"] = new SelectList(_context.Events, "EventId", "EventName", booking.EventId);
         }
     }
 }

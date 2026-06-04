@@ -1,75 +1,154 @@
-﻿@{
-    ViewData["Title"] = "Home";
+﻿@* AI Assistance:
+   Dashboard layout, statistics cards, upcoming events list, recent bookings list,
+   and conditional display logic were generated with the assistance of an
+   AI language model Deepseek and adapted for this project. All AI‑generated
+   code was reviewed, tested, and integrated by me.
+   AI chat link:https://chat.deepseek.com/share/le509g97li180s9v1i
+*@
+@{
+    ViewData["Title"] = "Dashboard";
+    var upcomingEvents = ViewBag.UpcomingEvents as List<EventEaseBookingApp.Models.Event>;
+    var recentBookings = ViewBag.RecentBookings as List<EventEaseBookingApp.Models.Booking>;
 }
 
-<!-- Hero Section -->
-<div class="px-4 py-5 my-5 text-center">
-    <h1 class="display-4 fw-bold text-primary">Welcome to EventEase</h1>
-    <div class="col-lg-6 mx-auto">
-        <p class="lead mb-4">
-            The smart way to manage venues, events, and bookings.
-            Seamlessly coordinate your team, avoid double bookings, and keep everything
-            in one place — backed by the power of the cloud.
-        </p>
-        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-            <a asp-controller="Venues" asp-action="Index" class="btn btn-primary btn-lg px-4 gap-3">
-                <i class="bi bi-building"></i> Browse Venues
-            </a>
-            <a asp-controller="Bookings" asp-action="Create" class="btn btn-outline-secondary btn-lg px-4">
-                <i class="bi bi-calendar-check"></i> Make a Booking
+<!-- Hero / Welcome - modern gradient -->
+<div class="hero-section mb-5 p-4 p-lg-5 rounded-4">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold mb-3">Welcome</h1>
+            <p class="lead mb-0">Your event ecosystem at a glance. Manage venues, events, and bookings from one central dashboard.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <a asp-controller="Bookings" asp-action="Create" class="btn btn-primary btn-lg px-4 rounded-pill shadow-sm">
+                <i class="fas fa-plus-circle me-2"></i>New Booking
             </a>
         </div>
     </div>
 </div>
 
-<!-- Features Section -->
-<div class="container px-4 py-5" id="features">
-    <div class="row g-4 py-5 row-cols-1 row-cols-lg-3">
-        <div class="col d-flex align-items-start">
-            <div class="icon-square text-bg-light d-inline-flex align-items-center justify-content-center fs-4 flex-shrink-0 me-3">
-                <i class="bi bi-geo-alt text-primary"></i>
-            </div>
-            <div>
-                <h3 class="fs-4 text-body-emphasis">Manage Venues</h3>
-                <p>Add, edit, and organise all your event spaces. Store location, capacity, and images effortlessly.</p>
-                <a asp-controller="Venues" asp-action="Index" class="btn btn-sm btn-outline-primary">
-                    View Venues
-                </a>
-            </div>
-        </div>
-        <div class="col d-flex align-items-start">
-            <div class="icon-square text-bg-light d-inline-flex align-items-center justify-content-center fs-4 flex-shrink-0 me-3">
-                <i class="bi bi-calendar-event text-primary"></i>
-            </div>
-            <div>
-                <h3 class="fs-4 text-body-emphasis">Track Events</h3>
-                <p>Create events with descriptions and images. Link them to bookings and keep everything organised.</p>
-                <a asp-controller="Events" asp-action="Index" class="btn btn-sm btn-outline-primary">
-                    View Events
-                </a>
+<!-- Stats Cards (minimal white cards with soft accents) -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 small fw-semibold text-uppercase">Total Venues</p>
+                    <h2 class="mb-0 fw-bold">@ViewBag.TotalVenues</h2>
+                </div>
+                <div class="stat-icon bg-soft-primary">
+                    <i class="fas fa-building fa-2x"></i>
+                </div>
             </div>
         </div>
-        <div class="col d-flex align-items-start">
-            <div class="icon-square text-bg-light d-inline-flex align-items-center justify-content-center fs-4 flex-shrink-0 me-3">
-                <i class="bi bi-calendar-check text-primary"></i>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 small fw-semibold text-uppercase">Total Events</p>
+                    <h2 class="mb-0 fw-bold">@ViewBag.TotalEvents</h2>
+                </div>
+                <div class="stat-icon bg-soft-green">
+                    <i class="fas fa-calendar-alt fa-2x"></i>
+                </div>
             </div>
-            <div>
-                <h3 class="fs-4 text-body-emphasis">Smart Bookings</h3>
-                <p>Prevent double bookings with built‑in validation. Search and filter reservations in seconds.</p>
-                <a asp-controller="Bookings" asp-action="Index" class="btn btn-sm btn-outline-primary">
-                    View Bookings
-                </a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 small fw-semibold text-uppercase">Total Bookings</p>
+                    <h2 class="mb-0 fw-bold">@ViewBag.TotalBookings</h2>
+                </div>
+                <div class="stat-icon bg-soft-amber">
+                    <i class="fas fa-ticket-alt fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 small fw-semibold text-uppercase">Upcoming (7d)</p>
+                    <h2 class="mb-0 fw-bold">@ViewBag.UpcomingEventsCount</h2>
+                </div>
+                <div class="stat-icon bg-soft-blue">
+                    <i class="fas fa-clock fa-2x"></i>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Footer / Call to Action -->
-<div class="bg-light border-top py-4 mt-5">
-    <div class="container text-center">
-        <p class="text-muted mb-0">
-            Built with ASP.NET Core &middot; Local Blob Storage (Azurite) &middot; Cloud‑Ready Architecture
-        </p>
-        <small class="text-muted">&copy; @DateTime.Now.Year - EventEaseBookingApp</small>
+<!-- Two-column layout: Upcoming Events & Recent Bookings -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 fw-semibold mb-0"><i class="fas fa-calendar-week me-2 text-primary"></i>Upcoming Events</h3>
+                <a asp-controller="Events" asp-action="Index" class="text-decoration-none small fw-semibold">View all →</a>
+            </div>
+            @if (upcomingEvents != null && upcomingEvents.Count > 0)
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var e in upcomingEvents)
+                    {
+                        <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-music text-primary me-2 fa-fw"></i>
+                                <span class="fw-medium">@e.EventName</span>
+                            </div>
+                            <span class="badge bg-light text-dark rounded-pill">@e.StartDate.ToString("MMM dd, yyyy")</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-calendar-check fa-3x mb-2 opacity-50"></i>
+                    <p class="mb-0">No upcoming events in the next 7 days.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card-modern h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 fw-semibold mb-0"><i class="fas fa-history me-2 text-primary"></i>Recent Bookings</h3>
+                <a asp-controller="Bookings" asp-action="Index" class="text-decoration-none small fw-semibold">View all →</a>
+            </div>
+            @if (recentBookings != null && recentBookings.Count > 0)
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var b in recentBookings)
+                    {
+                        <div class="list-group-item px-0 py-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-semibold">Booking #@b.BookingId</span>
+                                    <div class="small text-muted">
+                                        <i class="fas fa-building fa-fw"></i> @b.Venue?.VenueName &nbsp;|&nbsp;
+                                        <i class="fas fa-calendar fa-fw"></i> @b.Event?.EventName
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right text-muted small"></i>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-receipt fa-3x mb-2 opacity-50"></i>
+                    <p class="mb-0">No bookings yet.</p>
+                </div>
+            }
+        </div>
     </div>
 </div>
+
